@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { TileGenerateModal } from "./TileGenerateModal";
 
@@ -21,12 +20,15 @@ export default function TileControls({ x, y, z, exists, onGenerate, onRegenerate
   const [loading, setLoading] = useState(false);
 
   const handleDelete = async () => {
+    console.log(`[TileControls] Delete button clicked for tile (${x}, ${y}, ${z})`);
     setLoading(true);
     try {
+      console.log(`[TileControls] Starting delete operation for tile (${x}, ${y}, ${z})`);
       await onDelete();
+      console.log(`[TileControls] Delete operation completed successfully for tile (${x}, ${y}, ${z})`);
       setDeleteOpen(false);
     } catch (error) {
-      console.error("Failed to delete tile:", error);
+      console.error(`[TileControls] Failed to delete tile (${x}, ${y}, ${z}):`, error);
     } finally {
       setLoading(false);
     }
@@ -79,51 +81,68 @@ export default function TileControls({ x, y, z, exists, onGenerate, onRegenerate
               </Tooltip.Portal>
             </Tooltip.Root>
 
-            <AlertDialog.Root open={deleteOpen} onOpenChange={setDeleteOpen}>
-              <Tooltip.Root>
-                <Tooltip.Trigger asChild>
-                  <AlertDialog.Trigger asChild>
-                    <button className="w-7 h-7 rounded border border-red-700 bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all hover:scale-110 hover:shadow-lg" title="Delete tile">
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                      </svg>
-                    </button>
-                  </AlertDialog.Trigger>
-                </Tooltip.Trigger>
-                <Tooltip.Portal>
-                  <Tooltip.Content className="bg-gray-900 text-white px-2 py-1 rounded text-xs leading-none z-[10002]" sideOffset={5}>
-                    Delete tile
-                    <Tooltip.Arrow className="fill-gray-900" />
-                  </Tooltip.Content>
-                </Tooltip.Portal>
-              </Tooltip.Root>
+            <Tooltip.Root>
+              <Tooltip.Trigger asChild>
+                <button 
+                  className="w-7 h-7 rounded border border-red-700 bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-all hover:scale-110 hover:shadow-lg" 
+                  title="Delete tile"
+                  onClick={() => {
+                    console.log(`[TileControls] Delete button clicked for tile (${x}, ${y}, ${z})`);
+                    setDeleteOpen(true);
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                  </svg>
+                </button>
+              </Tooltip.Trigger>
+              <Tooltip.Portal>
+                <Tooltip.Content className="bg-gray-900 text-white px-2 py-1 rounded text-xs leading-none z-[10002]" sideOffset={5}>
+                  Delete tile
+                  <Tooltip.Arrow className="fill-gray-900" />
+                </Tooltip.Content>
+              </Tooltip.Portal>
+            </Tooltip.Root>
 
-              <AlertDialog.Portal>
-                <AlertDialog.Overlay className="fixed inset-0 bg-black/50 z-[10000]" />
-                <AlertDialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg shadow-2xl p-6 w-[90vw] max-w-[450px] max-h-[85vh] z-[10001]">
-                  <AlertDialog.Title className="text-lg font-semibold text-gray-900 m-0">Delete Tile?</AlertDialog.Title>
-                  <AlertDialog.Description className="mt-2 mb-5 text-sm text-gray-600 leading-relaxed">
+            {/* Custom Delete Confirmation Modal */}
+            {deleteOpen && (
+              <div className="fixed inset-0 z-[10000] flex items-center justify-center">
+                {/* Backdrop */}
+                <div 
+                  className="absolute inset-0 bg-black/50" 
+                  onClick={() => {
+                    console.log(`[TileControls] Delete dialog cancelled (backdrop click) for tile (${x}, ${y}, ${z})`);
+                    setDeleteOpen(false);
+                  }}
+                />
+                {/* Modal Content */}
+                <div className="relative bg-white rounded-lg shadow-2xl p-6 w-[90vw] max-w-[450px] max-h-[85vh] z-[10001]">
+                  <h2 className="text-lg font-semibold text-gray-900 m-0">Delete Tile?</h2>
+                  <p className="mt-2 mb-5 text-sm text-gray-600 leading-relaxed">
                     This will permanently delete the tile at position ({x}, {y}). This action cannot be undone.
-                  </AlertDialog.Description>
+                  </p>
                   <div className="flex gap-2 justify-end">
-                    <AlertDialog.Cancel asChild>
-                      <button className="px-4 py-2 rounded text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled={loading}>
-                        Cancel
-                      </button>
-                    </AlertDialog.Cancel>
-                    <AlertDialog.Action asChild>
-                      <button 
-                        className="px-4 py-2 rounded text-sm font-medium bg-red-500 hover:bg-red-600 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
-                        onClick={handleDelete}
-                        disabled={loading}
-                      >
-                        {loading ? "Deleting..." : "Delete"}
-                      </button>
-                    </AlertDialog.Action>
+                    <button 
+                      className="px-4 py-2 rounded text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+                      disabled={loading}
+                      onClick={() => {
+                        console.log(`[TileControls] Delete dialog cancelled for tile (${x}, ${y}, ${z})`);
+                        setDeleteOpen(false);
+                      }}
+                    >
+                      Cancel
+                    </button>
+                    <button 
+                      className="px-4 py-2 rounded text-sm font-medium bg-red-500 hover:bg-red-600 text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+                      onClick={handleDelete}
+                      disabled={loading}
+                    >
+                      {loading ? "Deleting..." : "Delete"}
+                    </button>
                   </div>
-                </AlertDialog.Content>
-              </AlertDialog.Portal>
-            </AlertDialog.Root>
+                </div>
+              </div>
+            )}
           </>
         )}
       </Tooltip.Provider>
